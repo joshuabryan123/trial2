@@ -128,6 +128,16 @@ body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-variant-numeric:t
 .it{border:1px solid #e3ebf6;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;transition:transform .18s,box-shadow .18s}.it:hover{transform:translateY(-1px);box-shadow:0 5px 14px #173c7e10}#addBtn{display:none!important}
 @media(max-width:1023px){#app{min-height:100vh}#pgReg{min-height:65vh}#modal{align-items:flex-start}}
 </style>
+<style>
+#skBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#skBar button{border-radius:9999px;padding:5px 11px;font-size:10px;font-weight:800;transition:transform .18s,box-shadow .18s}
+#skBar button:hover{transform:translateY(-1px);box-shadow:0 4px 12px #173c7e18}
+#skBar button:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+#skBar button.wa{background:#d97706;color:#fff}
+#skBar button.ok{background:#2d7a47;color:#fff}
+#skBar button.g{background:#fff;color:#18418a;border:1px solid #dbe5f1}
+#skBar button:not(.wa):not(.ok):not(.g){background:#18418a;color:#fff}
+</style>
 </head>
 <body class="bg-[#edf2f7] text-slate-800 antialiased lg:h-screen lg:overflow-hidden">
 <div id="toast" class="hide fixed bottom-5 right-5 z-[90] hidden rounded-2xl bg-[#102b5e] px-4 py-3 text-xs font-semibold text-white shadow-2xl"></div>
@@ -344,7 +354,7 @@ function renderReg(){const f=st.fn,R=DB[f].rows,cnt={all:R.length,open:0,request
  $('chips').innerHTML=[['all','Semua'],...Object.entries(FLOW).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="chip ${st.f===k?'on':''}" onclick="st.f='${k}';renderReg()">${l} (${cnt[k]})</button>`).join('')+(!isSK()&&cnt.requested?`<span class="pill" style="background:#fef3c7;color:#b45309">⚠ ${cnt.requested} risk event diminta SKMR untuk ditinjau</span>`:'');
  const all=cnt.locked===R.length;
  $('skBar').innerHTML=isSK()?`<button class="wa" onclick="bulk('req')">Minta perubahan (semua)</button><button class="ok" onclick="bulk('lock')" ${cnt.confirmed?'':'disabled'}>Kunci semua yang sudah dikonfirmasi</button><span class="sp"></span><button onclick="exportX([st.fn])" ${all?'':'disabled'} title="${all?'':'Aktif setelah semua risk event function ini terkunci'}">⬇ Export Excel</button><button class="g" onclick="exportX(FNS.filter(done))" ${FNS.some(done)?'':'disabled'} title="Hanya function yang seluruh risk event-nya terkunci">⬇ Export semua yang terkunci</button>`:'';
- $('rows').innerHTML=R.map((r,i)=>({r,i,o:eff(f,r),s:stOf(f,r)})).filter(x=>st.f==='all'||x.s.status===st.f).map(({r,i,o,s})=>`<tr class="r" onclick="openM(${i})"><td><b>${E(r.id)}</b></td><td>${E(o.proc)}</td><td><div class="cl">${E(o.event)}</div></td><td>${pill(o.inhL)}</td><td>${pill(o.resL)}</td><td>${E(o.acc)||'–'}</td><td>${pill(rating(o))}</td><td>${badge(s.status)}</td><td class="xs">${s.updated_at?dt(s.updated_at)+'<br><span class="mut">'+E(s.updated_by)+'</span>':'<span class="mut">Data awal Excel</span>'}</td></tr>`).join('')||'<tr><td colspan="9" class="mut" style="padding:24px;text-align:center">Tidak ada risk event.</td></tr>'}
+ $('rows').innerHTML=R.map((r,i)=>({r,i,o:eff(f,r),s:stOf(f,r)})).filter(x=>st.f==='all'||x.s.status===st.f).map(({r,i,o,s})=>`<tr class="r" style="--lv:${LVC[nl(rating(o))]||'#94a3b8'}" onclick="openM(${i})"><td><b>${E(r.id)}</b></td><td>${E(o.proc)}</td><td><div class="cl">${E(o.event)}</div></td><td>${pill(o.inhL)}</td><td>${pill(o.resL)}</td><td>${E(o.acc)||'–'}</td><td>${pill(rating(o))}</td><td>${badge(s.status)}</td><td class="xs">${s.updated_at?dt(s.updated_at)+'<br><span class="mut">'+E(s.updated_by)+'</span>':'<span class="mut">Data awal Excel</span>'}</td></tr>`).join('')||'<tr><td colspan="9" class="mut" style="padding:24px;text-align:center">Tidak ada risk event.</td></tr>'}
 const done=f=>DB[f].rows.length&&DB[f].rows.every(r=>stOf(f,r).status==='locked');
 async function bulk(k){const f=st.fn,L=DB[f].rows.filter(r=>{const s=stOf(f,r).status;return k==='req'?s==='open'||s==='confirmed':s==='confirmed'});
  if(!L.length)return toast('Tidak ada risk event yang memenuhi syarat');if(!confirm((k==='req'?'Minta perubahan untuk ':'Kunci ')+L.length+' risk event '+f+'?'))return;
